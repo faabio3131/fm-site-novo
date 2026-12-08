@@ -25,3 +25,8 @@ jobs:
         run: npm test
       - name: Reject generated-site drift
         run: git diff --exit-code -- docs
+      - name: Test receipt visibility between animation frames in Chromium
+        run: |
+          npm ci
+          npx playwright-core install chromium
+          node --test tests/browser/receipt-visibility.mjs
