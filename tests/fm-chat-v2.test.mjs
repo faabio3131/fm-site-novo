@@ -33,7 +33,9 @@ function setup(responses, {site='fm', enabled=true, visible=true, crypto=webcryp
     calls.push(JSON.parse(options.body));
     const result=responses.shift();
     if(result instanceof Error)throw result;
-    return {ok:true,json:async()=>result};
+    const request = calls.at(-1);
+    assert.equal(url.endsWith('/chat/v2'), Boolean(request.request_id));
+    return {ok:true,json:async()=>({protocol:'fm-web-v2', request_id:request.request_id, ...result})};
   };
   vm.runInNewContext(source,{window,document,fetch,Date,Math,encodeURIComponent,console,Uint8Array},{timeout:2000});
   const panel=elements.get('fmchat-panel'), input=panel.querySelector('#fmchat-input'), send=panel.querySelector('#fmchat-send');
@@ -105,4 +107,15 @@ test('V2 reload preserves only tab identity and requires fresh context',async()=
   assert.equal([...tabStore.values()][0],first.calls[0].session_id);
   const another=setup([{reply:'OK',handoff:false}]);await another.ask('Olá');
   assert.notEqual(another.calls[0].session_id,first.calls[0].session_id);
+});
+
+test('V2 discards a legacy envelope or mismatched request before display and ACK', async()=>{
+  for (const mismatch of [{protocol:undefined}, {request_id:id}]) {
+    const h = setup([{reply:'Resposta incompatível',handoff:false,reply_id:id,...mismatch},
+                     {reply:'Resposta correta',handoff:false}]);
+    await h.ask('Olá');
+    assert.equal(h.messages().some(m=>m.textContent==='Resposta incompatível'),false);
+    await h.ask('Outra pergunta');
+    assert.equal(h.calls[1].ack_reply_id,undefined);
+  }
 });

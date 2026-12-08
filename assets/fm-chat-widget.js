@@ -335,7 +335,7 @@
     v2SetBusy(true);
     showTyping();
     Promise.resolve().then(function () {
-      return fetch(API_BASE + "/chat", {
+      return fetch(API_BASE + "/chat/v2", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(sent)
@@ -348,12 +348,12 @@
       }
       return r.json();
     }).then(function (data) {
-      if (typeof data.reply !== "string" || typeof data.handoff !== "boolean" ||
+      if (!data || data.protocol !== "fm-web-v2" || data.request_id !== sent.request_id ||
+          typeof data.reply !== "string" || typeof data.handoff !== "boolean" ||
           (data.reply_id != null && (typeof data.reply_id !== "string" || !UUID4.test(data.reply_id)))) {
         throw new Error("invalid chat response");
       }
       hideTyping();
-      v2Pending = null;
       if (data.reply.trim()) {
         var node = addMsg(data.reply, "bot");
         if (data.reply_id) rememberReceipt(node, data.reply_id);
@@ -363,6 +363,7 @@
       if (data.handoff && WA_NUMBER) {
         addWaButton(WA_PREFILL, "Continuar no WhatsApp com um atendente");
       }
+      v2Pending = null;
       // No local commercial complement or FAQ in V2; backend is authoritative.
     }).catch(function (err) {
       hideTyping();

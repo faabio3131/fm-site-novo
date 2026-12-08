@@ -4,8 +4,8 @@ Backend PR: https://github.com/faabio3131/fm-vendedor-recuperacao-vendas/pull/17
 
 This candidate adds an explicit opt-in `FM_CHAT_CONFIG.protocolV2 === true` for the FM slug.
 The generated site configuration remains unchanged and therefore legacy. Use only in
-an isolated staging environment known to implement the PR3 contract. Never enable this
-configuration against a legacy or downgraded server. No production publication authorized.
+an isolated staging environment with the explicit POST /web/chat/v2 route. A successful response must include
+protocol fm-web-v2 and the submitted request_id before the widget renders it. No production publication authorized.
 
 V2 uses cryptographic UUIDv4, an opaque UUID stored in tab-scoped sessionStorage, stable request ID
 and exact payload on an explicit retry of an uncertain request, a single in-flight
