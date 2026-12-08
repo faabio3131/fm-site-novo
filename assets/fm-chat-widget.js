@@ -225,7 +225,135 @@
     return null;
   }
 
+  // Explicit opt-in only for the institutional FM staging contract.
+  // Never infer V2 support from a slug, a reply, or a failed legacy request.
+  var V2 = SITE === "fm" && CFG.protocolV2 === true;
+  var v2Session = null;
+  var v2Pending = null;
+  var v2Receipt = null;
+  var v2Busy = false;
+  var v2Send = panel.querySelector("#fmchat-send");
+  var UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+  function secureId() {
+    if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
+      throw new Error("secure random unavailable");
+    }
+    var bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    var hex = Array.from(bytes, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) +
+      "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+  }
+
+  function v2Visible(node) {
+    return node.isConnected && panel.classList.contains("open") &&
+      document.visibilityState === "visible";
+  }
+
+  function rememberReceipt(node, replyId) {
+    // A receipt proves presentation, not human reading or commercial consent.
+    // No persistent ACK: reload/new document starts a separate conversation.
+    if (!UUID4.test(replyId) || !v2Visible(node)) return;
+    var candidate = { id: replyId, ready: false };
+    v2Receipt = candidate;
+    if (typeof window.requestAnimationFrame !== "function") return;
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        if (v2Receipt === candidate && v2Visible(node)) candidate.ready = true;
+      });
+    });
+  }
+
+  function v2SetBusy(busy) {
+    v2Busy = busy;
+    input.disabled = busy;
+    v2Send.disabled = busy;
+  }
+
+  function sendMessageV2() {
+    var text = input.value.trim();
+    if (!text || v2Busy) return;
+    if (text.length > 2000) {
+      addMsg("A mensagem deve ter até 2.000 caracteres.", "sys");
+      return;
+    }
+    if (!API_BASE) {
+      addMsg("O atendimento automatizado está indisponível.", "sys");
+      if (WA_NUMBER) addWaButton(WA_PREFILL);
+      return;
+    }
+    var same = v2Pending && v2Pending.message === text;
+    if (!same) {
+      try {
+        if (!v2Session) v2Session = secureId();
+        var requestId = secureId();
+        var payload = {site: SITE, session_id: v2Session, message: text, request_id: requestId};
+        // If an uncertain request is abandoned, never carry its receipt to a
+        // different request. Retry itself retains exactly the serialized body.
+        if (!v2Pending && v2Receipt && v2Receipt.ready) payload.ack_reply_id = v2Receipt.id;
+        v2Pending = payload;
+        v2Receipt = null;
+      } catch (e) {
+        addMsg("Não foi possível iniciar uma sessão segura.", "sys");
+        if (WA_NUMBER) addWaButton(WA_PREFILL);
+        return;
+      }
+      addMsg(text, "user");
+    }
+    var sent = v2Pending;
+    input.value = "";
+    v2SetBusy(true);
+    showTyping();
+    Promise.resolve().then(function () {
+      return fetch(API_BASE + "/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(sent)
+      });
+    }).then(function (r) {
+      if (!r.ok) {
+        var err = new Error("status " + r.status);
+        err.final = r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429;
+        throw err;
+      }
+      return r.json();
+    }).then(function (data) {
+      if (typeof data.reply !== "string" || typeof data.handoff !== "boolean" ||
+          (data.reply_id != null && (typeof data.reply_id !== "string" || !UUID4.test(data.reply_id)))) {
+        throw new Error("invalid chat response");
+      }
+      hideTyping();
+      v2Pending = null;
+      if (data.reply.trim()) {
+        var node = addMsg(data.reply, "bot");
+        if (data.reply_id) rememberReceipt(node, data.reply_id);
+      } else if (!data.handoff) {
+        addMsg("Não houve nova resposta automática.", "sys");
+      }
+      if (data.handoff && WA_NUMBER) {
+        addWaButton(WA_PREFILL, "Continuar no WhatsApp com um atendente");
+      }
+      // No local commercial complement or FAQ in V2; backend is authoritative.
+    }).catch(function (err) {
+      hideTyping();
+      if (err.final) {
+        v2Pending = null;
+        addMsg("O atendimento não aceitou esta solicitação.", "sys");
+      } else {
+        input.value = text;
+        addMsg("Não foi possível confirmar a resposta. Você pode reenviar a mesma mensagem para consultar o resultado.", "sys");
+      }
+      if (WA_NUMBER) addWaButton(WA_PREFILL);
+    }).finally(function () {
+      v2SetBusy(false);
+    });
+  }
+
   function sendMessage() {
+    if (V2) return sendMessageV2();
     var text = input.value.trim();
     if (!text) return;
     addMsg(text, "user");
