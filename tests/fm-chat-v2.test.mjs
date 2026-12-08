@@ -24,7 +24,7 @@ function setup(responses, {site='fm', enabled=true, visible=true, crypto=webcryp
     remove(){this.isConnected=false;}
     click(){this.handlers.click?.();}
   }
-  const document={head:new Node(),body:new Node(),createElement:()=>new Node(),
+  const document={addEventListener(){},head:new Node(),body:new Node(),createElement:()=>new Node(),
     getElementById:k=>elements.get(k),visibilityState:visible?'visible':'hidden'};
   const window={FM_CHAT_CONFIG:{site,protocolV2:enabled,apiBase:'https://staging.example.test/v1/web',whatsappNumber:'5500000000000'},
     crypto,localStorage:{getItem:()=>null,setItem(){}},sessionStorage:{getItem:k=>tabStore.get(k)??null,setItem:(k,v)=>tabStore.set(k,v)},

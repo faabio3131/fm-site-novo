@@ -271,6 +271,12 @@
       document.visibilityState === "visible";
   }
 
+  if (V2) {
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && v2Receipt && !v2Receipt.ready) v2Receipt = null;
+    });
+  }
+
   function rememberReceipt(node, replyId) {
     // A receipt proves presentation, not human reading or commercial consent.
     // No persistent ACK: reload retains identity but not the old presentation proof.
@@ -279,6 +285,7 @@
     v2Receipt = candidate;
     if (typeof window.requestAnimationFrame !== "function") return;
     window.requestAnimationFrame(function () {
+      if (v2Receipt !== candidate || !v2Visible(node)) return;
       window.requestAnimationFrame(function () {
         if (v2Receipt === candidate && v2Visible(node)) candidate.ready = true;
       });
