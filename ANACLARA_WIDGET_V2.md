@@ -7,10 +7,9 @@ The generated site configuration remains unchanged and therefore legacy. Use onl
 an isolated staging environment known to implement the PR3 contract. Never enable this
 configuration against a legacy or downgraded server. No production publication authorized.
 
-V2 uses cryptographic UUIDv4, an in-memory session per document, stable request ID
+V2 uses cryptographic UUIDv4, an opaque UUID stored in tab-scoped sessionStorage, stable request ID
 and exact payload on an explicit retry of an uncertain request, a single in-flight
 request, and acknowledgement only after presentation of the exact reply in the visible
-chat. Reload resets session and pending receipt to avoid cross-tab and stale receipts.
+chat. Reload retains the opaque session identity, but resets pending request and receipt. No message history or consent is stored or replayed. Short affirmative continuations require fresh context. Browser duplication may copy sessionStorage; the server still serializes requests and validates exact receipts.
 No local FAQ or catalogue additions in V2; no auto-send to WhatsApp. Other slugs keep
-the existing contract. This is a conservative first candidate: continuity across page
-reload is not included; browser and backend staging tests are still mandatory.
+the existing contract. Browser and backend staging tests are still mandatory.

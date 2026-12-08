@@ -8,7 +8,7 @@ const source = fs.readFileSync(new URL('../assets/fm-chat-widget.js', import.met
 const id = '12345678-1234-4abc-8abc-123456789abc';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-function setup(responses, {site='fm', enabled=true, visible=true, crypto=webcrypto}={}) {
+function setup(responses, {site='fm', enabled=true, visible=true, crypto=webcrypto, tabStore=new Map()}={}) {
   const elements=new Map(), calls=[];
   class Node {
     constructor() {
@@ -27,7 +27,7 @@ function setup(responses, {site='fm', enabled=true, visible=true, crypto=webcryp
   const document={head:new Node(),body:new Node(),createElement:()=>new Node(),
     getElementById:k=>elements.get(k),visibilityState:visible?'visible':'hidden'};
   const window={FM_CHAT_CONFIG:{site,protocolV2:enabled,apiBase:'https://staging.example.test/v1/web',whatsappNumber:'5500000000000'},
-    crypto,localStorage:{getItem:()=>null,setItem(){}},sessionStorage:{getItem:()=>null,setItem(){}},
+    crypto,localStorage:{getItem:()=>null,setItem(){}},sessionStorage:{getItem:k=>tabStore.get(k)??null,setItem:(k,v)=>tabStore.set(k,v)},
     requestAnimationFrame:fn=>fn()};
   const fetch=async (url,options)=>{
     calls.push(JSON.parse(options.body));
@@ -87,4 +87,22 @@ test('ordinary tenants retain legacy contract even if V2 config supplied',async(
 test('FM default remains legacy until explicit opt-in',async()=>{
   const h=setup([{reply:'OK',handoff:false}],{enabled:false});await h.ask('Olá');
   assert.equal(h.calls[0].request_id,undefined);
+});
+
+
+test('V2 reload preserves only tab identity and requires fresh context',async()=>{
+  const tabStore=new Map();
+  const first=setup([{reply:'Quer receber o link?',handoff:false,reply_id:id}],{tabStore});
+  await first.ask('Quanto custa?');
+  const second=setup([{reply:'Escolha o plano',handoff:false,reply_id:id}],{tabStore});
+  await second.ask('Sim');
+  assert.equal(second.calls.length,0);
+  await second.ask('Quais os planos do AtendeVendeIA?');
+  assert.equal(second.calls[0].session_id,first.calls[0].session_id);
+  assert.notEqual(second.calls[0].request_id,first.calls[0].request_id);
+  assert.equal(second.calls[0].ack_reply_id,undefined);
+  assert.equal(tabStore.size,1);
+  assert.equal([...tabStore.values()][0],first.calls[0].session_id);
+  const another=setup([{reply:'OK',handoff:false}]);await another.ask('Olá');
+  assert.notEqual(another.calls[0].session_id,first.calls[0].session_id);
 });

@@ -229,6 +229,8 @@
   // Never infer V2 support from a slug, a reply, or a failed legacy request.
   var V2 = SITE === "fm" && CFG.protocolV2 === true;
   var v2Session = null;
+  var v2SessionKey = "fm_chat_v2_session_" + SITE + ":" + API_BASE;
+  var v2Restored = false;
   var v2Pending = null;
   var v2Receipt = null;
   var v2Busy = false;
@@ -248,6 +250,22 @@
       "-" + hex.slice(16, 20) + "-" + hex.slice(20);
   }
 
+  function ensureV2Session() {
+    if (v2Session) return v2Session;
+    // Only the opaque ID is stored per tab; never messages, receipts or consent.
+    try {
+      var prior = window.sessionStorage.getItem(v2SessionKey);
+      if (typeof prior === "string" && UUID4.test(prior)) {
+        v2Session = prior;
+        v2Restored = true;
+        return v2Session;
+      }
+    } catch (e) {}
+    v2Session = secureId();
+    try { window.sessionStorage.setItem(v2SessionKey, v2Session); } catch (e) {}
+    return v2Session;
+  }
+
   function v2Visible(node) {
     return node.isConnected && panel.classList.contains("open") &&
       document.visibilityState === "visible";
@@ -255,7 +273,7 @@
 
   function rememberReceipt(node, replyId) {
     // A receipt proves presentation, not human reading or commercial consent.
-    // No persistent ACK: reload/new document starts a separate conversation.
+    // No persistent ACK: reload retains identity but not the old presentation proof.
     if (!UUID4.test(replyId) || !v2Visible(node)) return;
     var candidate = { id: replyId, ready: false };
     v2Receipt = candidate;
@@ -288,7 +306,16 @@
     var same = v2Pending && v2Pending.message === text;
     if (!same) {
       try {
-        if (!v2Session) v2Session = secureId();
+        ensureV2Session();
+        if (v2Restored) {
+          // No affirmative continuation of an invisible offer after reload.
+          // Require a new explicit message about the product/plan instead.
+          if (/^(?:sim|s|ok|pode|claro|autorizo|confirmo|manda|mande|envie|enviar|quero|isso|esse|essa|ambos|todos|por favor)[.!?\s]*$/i.test(text)) {
+            addMsg("Para retomar com segurança, diga qual produto, plano ou dúvida deseja tratar.", "sys");
+            return;
+          }
+          v2Restored = false;
+        }
         var requestId = secureId();
         var payload = {site: SITE, session_id: v2Session, message: text, request_id: requestId};
         // If an uncertain request is abandoned, never carry its receipt to a
