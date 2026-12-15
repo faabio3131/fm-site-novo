@@ -21,7 +21,13 @@ export const PRODUCTS = [
     trial: { days: 15, note: '15 dias grátis, sem cartão. Ativação online em preparação.' },
     trialMsg: 'Olá! Tenho interesse no teste grátis de 15 dias do Kordena. Quero ser avisado assim que a ativação estiver disponível.',
     talkMsg: 'Olá! Quero conhecer o Kordena. Podemos conversar sobre disponibilidade e implantação?',
-    pricing: { monthly: 'R$ 299/mês', yearly: 'R$ 2.990/ano', enterprise: 'Sob consulta', note: '15 dias grátis, sem cartão. A ativação do teste será liberada no lançamento.' },
+    pricing: { monthly: 'A partir de R$ 199/mês', yearly: 'a partir de R$ 1.990/ano', enterprise: 'Sob consulta', note: 'Todas as funções em todos os planos; muda só o volume de uso. 15 dias grátis, sem cartão. A ativação do teste será liberada no lançamento.',
+      tiers: [
+        { name: 'Essencial', monthly: 'R$ 199/mês', yearlyNote: 'ou R$ 1.990/ano', quota: '1 unidade · 3 usuários · 500 atendimentos de IA/mês · pedidos ilimitados' },
+        { name: 'Profissional', monthly: 'R$ 299/mês', yearlyNote: 'ou R$ 2.990/ano', quota: '1 unidade · 8 usuários · 1.500 atendimentos de IA/mês · pedidos ilimitados' },
+        { name: 'Avançado', monthly: 'R$ 499/mês', yearlyNote: 'ou R$ 4.990/ano', quota: '1 unidade · usuários ilimitados · 4.000 atendimentos de IA/mês · pedidos ilimitados' },
+        { name: 'Rede', monthly: 'R$ 899/mês', yearlyNote: 'ou R$ 8.990/ano', quota: 'Até 3 unidades · usuários ilimitados · 10.000 atendimentos de IA/mês · unidade extra R$ 249/mês com mais 3.000 atendimentos' },
+      ] },
     window: { title: 'Kordena · Gerente IA Core',
       side: ['Operação', 'Produção (KDS)', 'Estoque', 'Financeiro', 'Clientes e CRM', 'Marketing', 'Gerente IA Core'],
       cards: [
