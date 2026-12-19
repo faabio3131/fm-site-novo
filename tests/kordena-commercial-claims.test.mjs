@@ -6,10 +6,13 @@ const products = readFileSync(new URL('../src/products.mjs', import.meta.url), '
 const copy = readFileSync(new URL('../src/copy.mjs', import.meta.url), 'utf8');
 const kordena = products.slice(products.indexOf("slug: 'kordena'"), products.indexOf("slug: 'iron-fit'"));
 
-test('Kordena: trial de 15 dias, sem promessa de ativação online imediata', () => {
-  assert.match(kordena, /trial: \{ days: 15/);
-  assert.match(kordena, /status: 'launching', signupUrl: null/);
-  assert.match(kordena, /Ativação online em preparação/);
+test('Kordena: assinatura pela Cakto, sem texto de ativação em preparação', () => {
+  assert.match(kordena, /status: 'selling', signupUrl: null/);
+  assert.match(kordena, /conta do Kordena é criada na compra/);
+  assert.doesNotMatch(kordena + copy, /ativação online em preparação|liberada no lançamento/i);
+  for (const c of ['n8grt9w', 'aqkvjvt', 'ghrmcu9_1459906', '357tmsj_1459915', 'bg83u66', 'rotbyva', 'sdzw7nd', '34o3muy']) {
+    assert.ok(kordena.includes(`https://pay.cakto.com.br/${c}`), c);
+  }
 });
 
 test('Kordena: preços publicados são os planos reais', () => {

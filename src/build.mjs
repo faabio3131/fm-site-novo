@@ -83,7 +83,7 @@ function ctas(p, c) {
   if (p.noCta) return { primary: '', secondary: '' };
   const available = p.status === 'available' && p.signupUrl;
   const label = available ? 'Testar grátis' : p.ctaLabel || (p.trial?.days ? `Quero testar grátis por ${p.trial.days} dias` : p.group === 'dev' ? 'Quero ser avisado' : 'Falar com a FM');
-  const url = available ? p.signupUrl : wa(p.trialMsg);
+  const url = available ? p.signupUrl : p.ctaHref || wa(p.trialMsg);
   return { label, url,
     primary: `<a class="btn p l" href="${url}">${label}</a>`,
     secondary: `<a class="btn l" href="${wa(p.talkMsg)}">Falar com a FM</a>` };

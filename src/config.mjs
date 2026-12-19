@@ -20,6 +20,7 @@ export const wa = (msg) =>
 export const STATUS = {
   available: { label: 'Disponível', tone: 'ok' },
   launching: { label: 'Lançamento em preparação', tone: 'am' },
+  selling: { label: 'Assinatura disponível', tone: 'ok' },
   dev: { label: 'Em desenvolvimento · Em breve', tone: 'gr' },
   rnd: { label: 'Tecnologia & P&D', tone: 'gr' },
 };
