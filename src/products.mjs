@@ -12,16 +12,19 @@ const IRON_SIGNUP_URL = 'https://app.ironfitcore.com.br/?iniciar-teste=1';
 
 export const PRODUCTS = [
   {
-    slug: 'kordena', name: 'Kordena', group: 'main', status: 'launching', signupUrl: null,
+    slug: 'kordena', name: 'Kordena', group: 'main', status: 'selling', signupUrl: null,
+    // Assinatura pela Cakto (compra testada de ponta a ponta, confirmado pelo Fábio em 19/12/2026).
+    ctaLabel: 'Assinar um plano', ctaHref: '/produtos/kordena#planos',
+    external: { url: 'https://app.kordenaia.com.br/' },
     tag: 'Setor alimentício',
     short: 'Gestão inteligente de ponta a ponta para negócios do setor alimentício.',
     eyebrow: 'Para negócios do setor alimentício',
     title: 'Inteligência no centro. Gestão de ponta a ponta.',
     lead: 'Da operação diária à gestão financeira, o Kordena conecta vendas, atendimento, produção, estoque, clientes, marketing e financeiro — com delivery próprio (integração com iFood e 99Food em homologação) — em uma única plataforma coordenada pelo Gerente IA Core.',
-    trial: { days: 15, note: '15 dias grátis, sem cartão. Ativação online em preparação.' },
-    trialMsg: 'Olá! Tenho interesse no teste grátis de 15 dias do Kordena. Quero ser avisado assim que a ativação estiver disponível.',
+    trial: { days: 15, note: 'Assinatura pela Cakto: a conta do Kordena é criada na compra e o acesso chega por e-mail.' },
+    trialMsg: 'Olá! Quero conhecer o Kordena e tirar dúvidas antes de assinar.',
     talkMsg: 'Olá! Quero conhecer o Kordena. Podemos conversar sobre disponibilidade e implantação?',
-    pricing: { monthly: 'A partir de R$ 199/mês', yearly: 'a partir de R$ 1.990/ano', enterprise: 'Sob consulta', note: 'Todas as funções em todos os planos; muda só o volume de uso. 15 dias grátis, sem cartão. A ativação do teste será liberada no lançamento.',
+    pricing: { monthly: 'A partir de R$ 199/mês', yearly: 'a partir de R$ 1.990/ano', enterprise: 'Sob consulta', note: 'Todas as funções em todos os planos; muda só o volume de uso. A conta do Kordena é criada na compra e o acesso chega por e-mail.',
       tiers: [
         { name: 'Essencial', monthly: 'R$ 199/mês', yearlyNote: 'ou R$ 1.990/ano', quota: '1 unidade · 3 usuários · 500 atendimentos de IA/mês · pedidos ilimitados', url: 'https://pay.cakto.com.br/n8grt9w', yearlyUrl: 'https://pay.cakto.com.br/aqkvjvt' },
         { name: 'Profissional', monthly: 'R$ 299/mês', yearlyNote: 'ou R$ 2.990/ano', quota: '1 unidade · 8 usuários · 1.500 atendimentos de IA/mês · pedidos ilimitados', url: 'https://pay.cakto.com.br/ghrmcu9_1459906', yearlyUrl: 'https://pay.cakto.com.br/357tmsj_1459915' },
@@ -132,7 +135,7 @@ export const PRODUCTS = [
         ['O Kordena cria campanhas de marketing?', 'Sim. A IA do Kordena cria campanhas orgânicas para o Facebook e o Instagram e faz disparos por WhatsApp para a sua base de clientes, pelas contas do seu negócio e com a sua aprovação. Também cuida de cashback e do resgate de clientes. Gestão de tráfego pago não faz parte desta versão.'],
         ['O Kordena emite nota fiscal?', 'A emissão fiscal pelo NFCore, a infraestrutura fiscal da FM Tecnologia IA (NFC-e, NF-e e NFS-e), está em homologação para emissão externa e ainda não está liberada. Quando estiver, você configurará se a nota sai automaticamente a cada venda ou só quando o cliente pedir. A emissão usa o certificado digital e as credenciais do seu estabelecimento e depende da UF e do município.'],
         ['Como o Kordena monta o meu cardápio?', 'Você envia o cardápio em arquivo, como foto, PDF ou texto, e a IA monta o cardápio no sistema e escreve a descrição de cada prato. O mesmo cardápio alimenta o PDV, o delivery e as campanhas.'],
-        ['Como funciona o teste grátis?', 'A política prevista para o Kordena é de 15 dias sem cartão. A ativação online pelo site está em preparação; enquanto isso, o interessado pode registrar seu interesse diretamente com a FM Tecnologia IA.'],
+        ['Como começo a usar?', 'Escolha um plano e assine pela Cakto. A conta do Kordena é criada na compra e o acesso chega por e-mail.'],
       ] },
     ],
   },
