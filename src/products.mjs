@@ -236,6 +236,7 @@ export const PRODUCTS = [
           ['file', 'NF-e', 'Nota fiscal eletrônica para vendas entre empresas, com o mesmo fluxo governado de emissão, consulta e eventos.'],
           ['file', 'NFS-e', 'Nota de serviço por município e por provedor, sem presumir que todo município fala o mesmo protocolo.'],
         ] },
+      { kind: 'national-coverage', id: 'cobertura', kicker: 'Cobertura' },
       { kind: 'spotlight', id: 'reforma', kicker: 'Reforma tributária', title: 'Estrutura pronta para acompanhar a reforma tributária.',
         lead: 'A reforma muda as notas fiscais em etapas, e as normas ainda estão sendo ajustadas. O NFCore foi desenhado para absorver essa mudança com regra versionada, evidência e revisão humana.',
         items: NFCORE_SE_PREPARA,
